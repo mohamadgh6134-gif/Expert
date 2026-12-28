@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سامانه توسعه و ارزیابی سرمایه انسانی | آرمان موتور</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --surface: #111b2e;
+      --card: #162238;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #283855;
+      --primary: #38bdf8;
+      --primary-ink: #04121f;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --accent: #a78bfa;
+    }
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #0284c7;
+      --primary-ink: #ffffff;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --accent: #7c3aed;
+    }
+    * { box-sizing: border-box; font-family: Tahoma, Vazirmatn, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.65; }
+    .hidden { display: none !important; }
+    .app { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 270px; background: var(--surface); border-left: 1px solid var(--border);
+      padding: 18px 14px; display: flex; flex-direction: column; gap: 8px;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 8px 10px 16px; border-bottom: 1px solid var(--border); margin-bottom: 6px; }
+    .brand-box {
+      width: 40px; height: 40px; border-radius: 11px;
+      background: rgba(56,189,248,.14); border: 1px solid var(--border);
+      color: var(--primary); display: grid; place-items: center; flex: 0 0 auto;
+    }
+    .nav-btn {
+      width: 100%; text-align: right; background: transparent; color: var(--text);
+      border: 1px solid transparent; border-radius: 10px; padding: 10px 12px;
+      cursor: pointer; display: flex; align-items: center; gap: 10px; font-size: 13.5px;
+    }
+    .nav-btn:hover { background: rgba(148,163,184,.1); }
+    .nav-btn.active { background: rgba(56,189,248,.15); border-color: rgba(56,189,248,.4); color: var(--primary); font-weight: 700; }
+    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 12px 20px; display: flex; gap: 12px; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20;
+    }
+    .content { padding: 20px; max-width: 1280px; width: 100%; margin: 0 auto; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; margin-bottom: 16px;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 24px; font-weight: 700; color: var(--primary); margin-top: 4px; }
+    label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 5px; }
+    input, select, textarea, button {
+      width: 100%; padding: 9px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 13.5px;
+    }
+    textarea { min-height: 78px; resize: vertical; }
+    button {
+      background: var(--primary); color: var(--primary-ink); border: none;
+      font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    button.secondary { background: transparent; color: var(--text); border: 1px solid var(--border); width: auto; }
+    button.danger { background: var(--danger); color: #fff; width: auto; }
+    button.ok { background: var(--ok); color: #052e16; width: auto; }
+    button.warn { background: var(--warn); color: #1f1300; width: auto; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px;
+      border-radius: 999px; font-size: 11.5px; border: 1px solid var(--border); background: var(--surface);
+    }
+    .badge.ok { border-color: rgba(34,197,94,.45); color: var(--ok); }
+    .badge.warn { border-color: rgba(245,158,11,.45); color: var(--warn); }
+    .badge.danger { border-color: rgba(239,68,68,.45); color: var(--danger); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    .msg { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 13px; display: none; }
+    .msg.error { display: block; background: rgba(239,68,68,.15); border: 1px solid var(--danger); }
+    .msg.ok { display: block; background: rgba(34,197,94,.15); border: 1px solid var(--ok); }
+    .msg.warn { display: block; background: rgba(245,158,11,.15); border: 1px solid var(--warn); }
+    .q-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .opt-list { display: grid; gap: 7px; margin-top: 8px; }
+    .opt-item {
+      display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+      border: 1px solid var(--border); border-radius: 9px; cursor: pointer; background: var(--card);
+    }
+    .opt-item input { width: auto; }
+    .bar-wrap { height: 9px; background: var(--surface); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; background: var(--primary); transition: width .25s ease; }
+    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 40; }
+    .drawer-backdrop.open { display: block; }
+    .ic { width: 17px; height: 17px; flex: 0 0 auto; }
+    .login-wrap { max-width: 470px; margin: 40px auto; padding: 16px; }
+    @media (max-width: 900px) {
+      .sidebar {
+        position: fixed; right: -290px; z-index: 50; transition: right .2s ease; height: 100vh;
+      }
+      .sidebar.open { right: 0; }
+      .menu-toggle { display: inline-flex !important; }
+    }
+    .menu-toggle { display: none; width: auto; }
+    @media print {
+      .sidebar, .topbar, .no-print { display: none !important; }
+      .content { max-width: 100%; padding: 0; }
+      .card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute;visibility:hidden" aria-hidden="true">
+    <defs>
+      <symbol id="ic-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+      <symbol id="ic-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></symbol>
+      <symbol id="ic-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></symbol>
+      <symbol id="ic-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+      <symbol id="ic-clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></symbol>
+      <symbol id="ic-trend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></symbol>
+      <symbol id="ic-grad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5"/></symbol>
+      <symbol id="ic-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></symbol>
+      <symbol id="ic-cog" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+      <symbol id="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+      <symbol id="ic-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+      <symbol id="ic-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+      <symbol id="ic-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+      <symbol id="ic-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
+      <symbol id="ic-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- صفحه ورود -->
+  <section id="loginView" class="login-wrap">
+    <div class="card">
+      <div class="brand" style="justify-content:center; border:none; padding-bottom:8px;">
+        <div class="brand-box"><svg class="ic" style="width:22px;height:22px"><use href="#ic-shield"/></svg></div>
+        <div>
+          <h2 style="margin:0; font-size:18px;">سامانه توسعه و ارزیابی سرمایه انسانی</h2>
+          <div style="font-size:12.5px; color:var(--muted);">آرمان موتور — فاز اول (واحد فنی و مهندسی)</div>
+        </div>
+      </div>
+
+      <form id="loginForm">
+        <div style="margin-bottom:12px;">
+          <label for="loginUsername">شناسه کاربری (مثال: admin یا guest_demo)</label>
+          <input id="loginUsername" type="text" required placeholder="admin" />
+        </div>
+        <div style="margin-bottom:14px;">
+          <label for="loginPassword">رمز عبور</label>
+          <input id="loginPassword" type="password" required />
+        </div>
+        <button type="submit">ورود به سامانه</button>
+      </form>
+      <div id="loginMsg" class="msg"></div>
+
+      <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); font-size:12px; color:var(--muted);">
+        حساب اولیه مدیر کل: <strong>admin</strong> / <strong>Admin@1234</strong> (در اولین ورود رمز را تغییر دهید).<br/>
+        حساب نمونه جذب/مهمان: <strong>guest_demo</strong> / <strong>Guest@1234</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- محیط اصلی سامانه -->
+  <div id="appShell" class="app hidden">
+    <div id="drawerBackdrop" class="drawer-backdrop"></div>
+    <aside id="sidebar" class="sidebar">
+      <div class="brand">
+        <div class="brand-box"><svg class="ic" style="width:22px;height:22px"><use href="#ic-shield"/></svg></div>
+        <div>
+          <div style="font-weight:700; font-size:14px;">آرمان موتور</div>
+          <div style="font-size:11.5px; color:var(--muted);">توسعه سرمایه انسانی</div>
+        </div>
+      </div>
+      <button class="nav-btn active" data-sec="overview"><svg class="ic"><use href="#ic-grid"/></svg><span>نمای کلی مدیریتی</span></button>
+      <button class="nav-btn" data-sec="experts"><svg class="ic"><use href="#ic-users"/></svg><span>مدیریت کارشناسان</span></button>
+      <button class="nav-btn" data-sec="assessments"><svg class="ic"><use href="#ic-clip"/></svg><span>ارزیابی‌ها و آزمون‌ها</span></button>
+      <button class="nav-btn" data-sec="growth"><svg class="ic"><use href="#ic-trend"/></svg><span>رشد و استعداد</span></button>
+      <button class="nav-btn" data-sec="training"><svg class="ic"><use href="#ic-grad"/></svg><span>نیازسنجی آموزشی</span></button>
+      <button class="nav-btn" data-sec="reports"><svg class="ic"><use href="#ic-chart"/></svg><span>گزارش‌های مدیریتی</span></button>
+      <button class="nav-btn" data-sec="settings"><svg class="ic"><use href="#ic-cog"/></svg><span>تنظیمات و مدیریت کاربران</span></button>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="row">
+          <button id="menuToggleBtn" class="secondary menu-toggle" type="button"><svg class="ic"><use href="#ic-menu"/></svg></button>
+          <div>
+            <strong id="topUserName">کاربر</strong>
+            <span id="topUserRole" class="badge"></span>
+            <span id="topUserUnit" class="badge"></span>
+          </div>
+        </div>
+        <div class="row no-print">
+          <span id="backendBadge" class="badge warn">حالت محلی (آماده اتصال به hr_* در Firebase)</span>
+          <button id="themeBtn" class="secondary" type="button"><svg class="ic"><use href="#ic-sun"/></svg><span>تم</span></button>
+          <button id="logoutBtn" class="danger" type="button"><svg class="ic"><use href="#ic-logout"/></svg><span>خروج</span></button>
+        </div>
+      </header>
+
+      <main class="content">
+        <div id="forcePwBanner" class="card hidden" style="border-color:var(--warn);">
+          <div class="row">
+            <div>
+              <strong style="color:var(--warn);">هشدار امنیتی:</strong> شما هنوز با رمز پیش‌فرض مدیر کل وارد شده‌اید. لطفاً در بخش «تنظیمات و مدیریت کاربران» رمز خود را تغییر دهید.
+            </div>
+            <button class="warn" type="button" onclick="switchSection('settings')">تغییر رمز اکنون</button>
+          </div>
+        </div>
+
+        <!-- ۱. نمای کلی مدیریتی -->
+        <section id="sec-overview" class="sec">
+          <div class="card">
+            <h3 style="margin:0 0 6px;">نمای کلی مدیریتی — فاز اول (واحد فنی و مهندسی)</h3>
+            <p style="margin:0; color:var(--muted); font-size:13px;">
+              پیشنهادهای هوش مصنوعی صرفاً جنبه مشورتی دارند و تصمیم نهایی درباره ارتقا، جابه‌جایی یا جذب با بازبینی انسانی انجام می‌شود.
+            </p>
+            <div class="grid-4" style="margin-top:14px;">
+              <div class="kpi"><div class="kpi-label">پرونده‌های فعال</div><div id="kpiExperts" class="kpi-val">0</div></div>
+              <div class="kpi"><div class="kpi-label">متقاضیان جذب (مهمان)</div><div id="kpiGuests" class="kpi-val">0</div></div>
+              <div class="kpi"><div class="kpi-label">ارزیابی‌های ثبت‌شده</div><div id="kpiAssessments" class="kpi-val">0</div></div>
+              <div class="kpi"><div class="kpi-label">نیازهای آموزشی باز</div><div id="kpiTrainings" class="kpi-val">0</div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h4 style="margin:0 0 10px;">ساختار ۶ حوزه فنی و مهندسی (فاز اول)</h4>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>کد حوزه</th><th>نام حوزه</th><th>مسئول حوزه</th><th>تعداد پرونده</th><th>میانگین امتیاز کل</th></tr></thead>
+                <tbody id="unitsOverviewBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ۲. مدیریت کارشناسان -->
+        <section id="sec-experts" class="sec hidden">
+          <div class="card">
+            <div class="row" style="margin-bottom:10px;">
+              <h3 style="margin:0;">پرونده دیجیتال کارشناسان و متقاضیان جذب</h3>
+              <select id="filterUnitSelect" style="width:auto; min-width:240px;"></select>
+            </div>
+            <form id="profileForm" class="grid-2">
+              <div><label>نام و نام خانوادگی</label><input id="profName" required /></div>
+              <div><label>حوزه سازمانی</label><select id="profUnit"></select></div>
+              <div><label>عنوان شغلی / سمت</label><input id="profTitle" placeholder="مثال: کارشناس ارشد فرایند" required /></div>
+              <div><label>وضعیت پرونده</label>
+                <select id="profStatus">
+                  <option value="specialist">کارشناس فعال</option>
+                  <option value="guest">مهمان / متقاضی جذب</option>
+                </select>
+              </div>
+              <div><label>علاقه شغلی و اهداف حرفه‌ای</label><input id="profInterest" placeholder="مثال: بهینه‌سازی خطوط و رهبری تیم" /></div>
+              <div><label>گرایش مسیر رشد</label>
+                <select id="profTrack">
+                  <option value="technical">مسیر تخصصی (SME / Principal)</option>
+                  <option value="management">مسیر مدیریتی</option>
+                  <option value="hybrid">دوگانه (در حال بررسی)</option>
+                </select>
+              </div>
+              <div style="grid-column:1/-1;"><label>خلاصه سوابق، توانمندی‌ها و نقاط ضعف</label><textarea id="profNotes"></textarea></div>
+              <div style="grid-column:1/-1;"><button type="submit">ذخیره / به‌روزرسانی پرونده</button></div>
+            </form>
+            <div id="profileMsg" class="msg"></div>
+          </div>
+
+          <div class="card">
+            <h4 style="margin:0 0 10px;">فهرست پرونده‌ها (با قابلیت تبدیل مهمان به کارشناس بدون حذف سابقه)</h4>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>شناسه پرونده</th><th>نام</th><th>حوزه</th><th>وضعیت</th><th>مسیر</th><th>عملیات</th></tr></thead>
+                <tbody id="profilesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ۳. ارزیابی‌ها و آزمون‌ها -->
+        <section id="sec-assessments" class="sec hidden">
+          <div class="card">
+            <div class="row">
+              <div>
+                <h3 style="margin:0;">آزمون عمومی، روانشناسی، تحلیلی و تخصصی</h3>
+                <div style="font-size:12.5px; color:var(--muted);">پاسخ‌های غیرتخصصی تا ۱۰ دقیقه قابل ویرایش‌اند؛ پاسخ‌های تخصصی و سناریو پس از ثبت قفل می‌شوند.</div>
+              </div>
+              <div style="min-width:240px;">
+                <label>انتخاب پرونده فرد</label>
+                <select id="assessPersonSelect"></select>
+              </div>
+            </div>
+            <div class="grid-2" style="margin-top:12px;">
+              <div><label>دوره ارزیابی (بازه دوساله)</label>
+                <select id="assessPeriod">
+                  <option value="2025-H1">نیم‌سال اول ۱۴۰۴ (2025-H1)</option>
+                  <option value="2025-H2">نیم‌سال دوم ۱۴۰۴ (2025-H2)</option>
+                  <option value="2026-H1">نیم‌سال اول ۱۴۰۵ (2026-H1)</option>
+                  <option value="2026-H2" selected>نیم‌سال دوم ۱۴۰۵ (2026-H2)</option>
+                </select>
+              </div>
+              <div><label>یادداشت مصاحبه حضوری (مکمل آزمون)</label><input id="assessInterviewNote" placeholder="جمع‌بندی مصاحبه حضوری..." /></div>
+            </div>
+            <div id="questionsContainer" style="margin-top:14px;"></div>
+            <div class="row" style="margin-top:10px;">
+              <button id="submitAssessmentBtn" type="button" style="width:auto;">ثبت ارزیابی و محاسبه کارنامه</button>
+            </div>
+            <div id="assessMsg" class="msg"></div>
+          </div>
+
+          <div class="card">
+            <h4 style="margin:0 0 10px;">سوابق ارزیابی‌ها و وضعیت قفل ویرایش</h4>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>فرد</th><th>دوره</th><th>روانشناسی</th><th>تحلیلی</th><th>تخصصی</th><th>وضعیت قفل</th><th>عملیات</th></tr></thead>
+                <tbody id="assessmentsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ۴. رشد و استعداد -->
+        <section id="sec-growth" class="sec hidden">
+          <div class="card">
+            <h3 style="margin:0 0 10px;">ماتریس رشد، استعداد و مسیر دوساله (تخصصی vs مدیریتی)</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>نام</th><th>حوزه</th><th>مسیر پیشنهادی مشورتی</th><th>میانگین ۲ ساله</th><th>آمادگی ارتقا</th><th>بازبینی انسانی</th></tr></thead>
+                <tbody id="growthTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ۵. نیازسنجی آموزشی -->
+        <section id="sec-training" class="sec hidden">
+          <div class="card">
+            <h3 style="margin:0 0 10px;">نیازسنجی آموزشی و پیشنهاد دوره‌ها (مشورتی)</h3>
+            <form id="trainingForm" class="grid-2">
+              <div><label>فرد</label><select id="trainPersonSelect"></select></div>
+              <div><label>عنوان دوره / مهارت</label><input id="trainTitle" required placeholder="مثال: PFMEA پیشرفته یا رهبری تیم‌های فنی" /></div>
+              <div><label>اولویت</label><select id="trainPriority"><option value="high">بالا</option><option value="medium">متوسط</option><option value="low">عادی</option></select></div>
+              <div><label>وضعیت</label><select id="trainStatus"><option value="open">در انتظار تایید</option><option value="done">تکمیل‌شده</option></select></div>
+              <div style="grid-column:1/-1;"><button type="submit">ثبت نیاز آموزشی</button></div>
+            </form>
+            <div class="table-wrap" style="margin-top:14px;">
+              <table><thead><tr><th>فرد</th><th>دوره</th><th>اولویت</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="trainingTableBody"></tbody></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ۶. گزارش‌های مدیریتی -->
+        <section id="sec-reports" class="sec hidden">
+          <div class="card">
+            <div class="row">
+              <div>
+                <h3 style="margin:0;">گزارش‌های مدیریتی و پشتیبان‌گیری</h3>
+                <div style="font-size:12.5px; color:var(--muted);">مقایسه دوره‌ای، خروجی JSON ایزوله (hr_*) و چاپ/PDF گزارش.</div>
+              </div>
+              <div class="row no-print">
+                <button id="exportHrJsonBtn" class="secondary" type="button"><svg class="ic"><use href="#ic-download"/></svg><span>خروجی JSON</span></button>
+                <label class="secondary" style="margin:0; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+                  <svg class="ic"><use href="#ic-upload"/></svg><span>ورود JSON</span>
+                  <input id="importHrJsonInput" type="file" accept="application/json" style="display:none;" />
+                </label>
+                <button class="secondary" type="button" onclick="window.print()"><svg class="ic"><use href="#ic-print"/></svg><span>چاپ / PDF</span></button>
+              </div>
+            </div>
+            <div id="reportSummaryBars" class="grid-2" style="margin-top:14px;"></div>
+          </div>
+        </section>
+
+        <!-- ۷. تنظیمات و مدیریت کاربران -->
+        <section id="sec-settings" class="sec hidden">
+          <div class="grid-2">
+            <div class="card">
+              <h3 style="margin:0 0 10px;"><svg class="ic"><use href="#ic-lock"/></svg> تغییر رمز عبور حساب فعلی</h3>
+              <form id="changePwForm">
+                <div style="margin-bottom:10px;"><label>رمز فعلی</label><input id="curPw" type="password" required /></div>
+                <div style="margin-bottom:10px;"><label>رمز جدید (حداقل ۶ کاراکتر)</label><input id="newPw" type="password" minlength="6" required /></div>
+                <button type="submit">ثبت رمز جدید</button>
+              </form>
+              <div id="pwMsg" class="msg"></div>
+            </div>
+
+            <div class="card">
+              <h3 style="margin:0 0 10px;">پیکربندی جداسازی Firebase (کالکشن‌های hr_*)</h3>
+              <p style="font-size:12.5px; color:var(--muted); margin:0 0 8px;">
+                برای اتصال به <code>amc-qc</code> بدون تداخل با QC، کالکشن‌ها روی پیشوند <code>hr_</code> تنظیم شده‌اند:
+                <code>hr_users</code>، <code>hr_profiles</code>، <code>hr_assessments</code>، <code>hr_questions</code>، <code>hr_training_plans</code>، <code>hr_audit_logs</code>.
+              </p>
+              <label>افزودن حوزه جدید (توسعه پس از فاز اول)</label>
+              <div class="row">
+                <input id="newUnitName" placeholder="نام حوزه جدید" style="flex:1; min-width:160px;" />
+                <input id="newUnitLead" placeholder="نام مسئول" style="flex:1; min-width:140px;" />
+                <button id="addUnitBtn" class="secondary" type="button">افزودن حوزه</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="adminUsersCard" class="card hidden">
+            <h3 style="margin:0 0 10px;">ایجاد حساب کاربری، بازنشانی رمز و غیرفعال‌سازی</h3>
+            <form id="createAccountForm" class="grid-4">
+              <div><label>شناسه کاربری</label><input id="accUsername" required placeholder="مثال: m_hashemi" /></div>
+              <div><label>نام نمایشی</label><input id="accName" required /></div>
+              <div><label>نقش</label>
+                <select id="accRole">
+                  <option value="specialist">کارشناس</option>
+                  <option value="manager">مدیر واحد</option>
+                  <option value="hr_admin">ادمین منابع انسانی</option>
+                  <option value="guest">مهمان</option>
+                  <option value="super_admin">مدیر کل سامانه</option>
+                </select>
+              </div>
+              <div><label>حوزه</label><select id="accUnit"></select></div>
+              <div><label>رمز اولیه</label><input id="accPassword" type="password" minlength="6" required /></div>
+              <div style="display:flex; align-items:flex-end;"><button type="submit">ایجاد حساب</button></div>
+            </form>
+            <div id="accMsg" class="msg"></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>شناسه</th><th>نام</th><th>نقش</th><th>حوزه</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+                <tbody id="accountsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin:0 0 10px;">سوابق فعالیت و ممیزی (hr_audit_logs)</h3>
+            <div class="table-wrap">
+              <table><thead><tr><th>زمان</th><th>عامل</th><th>رویداد</th><th>جزئیات</th></tr></thead><tbody id="auditTableBody"></tbody></table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const DB_KEY = "arman_hr_system_v1";
+    const SESSION_KEY = "arman_hr_active_user_v1";
+
+    const ROLE_LABELS = {
+      super_admin: "مدیر کل سامانه",
+      hr_admin: "ادمین منابع انسانی",
+      manager: "مدیر واحد",
+      specialist: "کارشناس",
+      guest: "مهمان"
+    };
+
+    const DEFAULT_UNITS = [
+      { id: "prod_eng", name: "مهندسی محصول و صنایع", lead: "مجتبی هاوشکی" },
+      { id: "proc_eng", name: "مهندسی تولید و فرایند", lead: "مجتبی جلال‌الدنی" },
+      { id: "tool_eng", name: "مهندسی ابزار", lead: "مهدی قاسمی" },
+      { id: "iqc_eng", name: "مهندسی کیفیت و کنترل کیفیت اقلام ورودی", lead: "مقدسه سالاری" },
+      { id: "qc_seat", name: "کنترل کیفیت خط تولید (دراپ، روکش، فوم، مونتاژ صندلی)", lead: "محمد اسحاقی" },
+      { id: "qc_weld", name: "کنترل کیفیت خط تولید (فلزکاری و جوشکاری)", lead: "محمود دریجانی" }
+    ];
+
+    const DEFAULT_QUESTIONS = [
+      { id: "q1", category: "psychology", text: "در مواجهه با تعارض میان سرعت تولید و الزامات کنترل کیفیت، کدام رویکرد با ثبات رفتاری شما سازگارتر است؟", options: ["مذاکره شفاف مبتنی بر داده و ریسک", "اعمال یک‌طرفه دستور اداری", "نادیده گرفتن موقت انحراف", "ارجاع بدون بررسی اولیه"], correct: 0, weight: 1 },
+      { id: "q2", category: "psychology", text: "در تیم‌های چندتخصصی، نقش طبیعی شما در زمان بروز ابهام چیست؟", options: ["تبیین ساختار و تقسیم مسئولیت", "اجرای دقیق تسک‌های تعریف‌شده", "چالش‌گری برای کشف ریشه", "هماهنگی روابط بین‌بخشی"], correct: 0, weight: 1 },
+      { id: "q3", category: "analytical", text: "اگر نرخ ضایعات یک ایستگاه از ۱.۲٪ به ۳.۸٪ برسد و هم‌زمان تغییر شیفت رخ داده باشد، نخستین اقدام تحلیلی چیست؟", options: ["تفکیک داده بر اساس شیفت و لات قبل/بعد", "تعویض فوری کل ابزارها", "افزایش بازرسی نهایی بدون تحلیل", "کاهش سرعت خط به نصف"], correct: 0, weight: 1 },
+      { id: "q4", category: "analytical", text: "در نمودار پارتو، کدام اصل تصمیم‌گیری را هدایت می‌کند؟", options: ["تمرکز بر عوامل حیاتی اندک (۸۰/۲۰)", "پرداختن مساوی به همه کدها", "حذف کوچک‌ترین اقلام", "میانگین‌گیری ساده بدون وزن"], correct: 0, weight: 1 },
+      { id: "q5", category: "technical", text: "در استقرار APQP و Control Plan، ارتباط مستقیم KPC/KCC با PFMEA چیست؟", options: ["تعیین شدت، کنترل‌های پیشگیرانه و واکنش", "جایگزینی نقشه دوبعدی", "حذف نیاز به MSA", "ثبت هزینه انبار"], correct: 0, weight: 1 },
+      { id: "q6", category: "technical", text: "سناریوی تخصصی: در نمونه‌گیری پذیرش، عدم انطباق بحرانی در نمونه مشاهده شود؛ اقدام استاندارد چیست؟", options: ["رد لات، قرنطینه و آغاز اقدام اصلاحی", "پذیرش مشروط با امضای اپراتور", "حذف نمونه معیوب و ادامه", "انتظار برای گزارش ماه بعد"], correct: 0, weight: 1 }
+    ];
+
+    function seedState() {
+      return {
+        hr_units: DEFAULT_UNITS,
+        hr_users: [
+          { username: "admin", displayName: "مدیر کل سامانه", role: "super_admin", unitId: "prod_eng", password: hashPass("Admin@1234"), active: true, mustChangePassword: true },
+          { username: "hr_lead", displayName: "مسئول منابع انسانی", role: "hr_admin", unitId: "prod_eng", password: hashPass("Hr@12345"), active: true, mustChangePassword: false },
+          { username: "m_haveshki", displayName: "مجتبی هاوشکی", role: "manager", unitId: "prod_eng", password: hashPass("Mgr@1234"), active: true, mustChangePassword: false },
+          { username: "guest_demo", displayName: "متقاضی نمونه (مهمان)", role: "guest", unitId: "proc_eng", password: hashPass("Guest@1234"), active: true, mustChangePassword: false }
+        ],
+        hr_profiles: [
+          { id: "P-101", username: "m_haveshki", name: "مجتبی هاوشکی", unitId: "prod_eng", title: "مدیر حوزه مهندسی محصول و صنایع", status: "specialist", track: "management", interest: "توسعه سیستم‌های برنامه‌ریزی و ظرفیت", notes: "سابقه رهبری پروژه‌های APQP و زمان‌سنجی.", createdAt: "2025-03-01" },
+          { id: "P-102", username: "guest_demo", name: "متقاضی نمونه (مهمان)", unitId: "proc_eng", title: "داوطلب مهندسی فرایند", status: "guest", track: "technical", interest: "بهینه‌سازی خطوط جوش و فرم‌دهی", notes: "در مرحله ارزیابی اولیه جذب.", createdAt: "2026-09-10" }
+        ],
+        hr_questions: DEFAULT_QUESTIONS,
+        hr_assessments: [
+          { id: "A-1", profileId: "P-101", period: "2025-H1", psychScore: 80, analScore: 82, techScore: 85, note: "ارزیابی اولیه", submittedAt: Date.now() - 86400000 * 300, hasTechnical: true, locked: true },
+          { id: "A-2", profileId: "P-101", period: "2026-H2", psychScore: 88, analScore: 90, techScore: 92, note: "رشد محسوس در تحلیل داده‌ها", submittedAt: Date.now() - 86400000 * 10, hasTechnical: true, locked: true }
+        ],
+        hr_training_plans: [
+          { id: "T-1", profileId: "P-102", title: "آشنایی با PFMEA و کنترل خط تولید", priority: "high", status: "open" }
+        ],
+        hr_audit_logs: [
+          { ts: new Date().toLocaleString("fa-IR"), actor: "system", event: "INIT", detail: "راه‌اندازی اولیه سامانه با ساختار ۶ حوزه فنی" }
+        ]
+      };
+    }
+
+    function hashPass(pw) {
+      let h = 2166136261;
+      for (let i = 0; i < pw.length; i++) {
+        h ^= pw.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return "h_" + (h >>> 0).toString(16);
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem(DB_KEY);
+      if (!raw) {
+        const init = seedState();
+        localStorage.setItem(DB_KEY, JSON.stringify(init));
+        return init;
+      }
+      try { return JSON.parse(raw); } catch { return seedState(); }
+    }
+
+    function saveState(st) { localStorage.setItem(DB_KEY, JSON.stringify(st)); }
+
+    function addAudit(st, actor, event, detail) {
+      st.hr_audit_logs.unshift({ ts: new Date().toLocaleString("fa-IR"), actor, event, detail });
+      if (st.hr_audit_logs.length > 200) st.hr_audit_logs.length = 200;
+    }
+
+    function getUnitName(st, id) {
+      const u = st.hr_units.find(x => x.id === id);
+      return u ? u.name : id;
+    }
+
+    function currentUser(st) {
+      const uname = localStorage.getItem(SESSION_KEY);
+      return st.hr_users.find(u => u.username === uname && u.active) || null;
+    }
+
+    function showMsg(id, type, text) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.className = "msg " + type;
+      el.textContent = text;
+    }
+
+    function switchSection(sec) {
+      document.querySelectorAll(".sec").forEach(el => el.classList.add("hidden"));
+      document.getElementById("sec-" + sec).classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.sec === sec));
+      closeDrawer();
+      renderAll();
+    }
+
+    function closeDrawer() {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("drawerBackdrop").classList.remove("open");
+    }
+
+    document.getElementById("menuToggleBtn").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.toggle("open");
+      document.getElementById("drawerBackdrop").classList.toggle("open");
+    });
+    document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchSection(btn.dataset.sec));
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const st = loadState();
+      const u = document.getElementById("loginUsername").value.trim().toLowerCase();
+      const p = document.getElementById("loginPassword").value;
+      const user = st.hr_users.find(x => x.username === u && x.password === hashPass(p));
+      if (!user) return showMsg("loginMsg", "error", "شناسه یا رمز عبور نادرست است.");
+      if (!user.active) return showMsg("loginMsg", "error", "این حساب غیرفعال شده است.");
+      localStorage.setItem(SESSION_KEY, user.username);
+      addAudit(st, user.username, "LOGIN", "ورود موفق به سامانه");
+      saveState(st);
+      bootShell();
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      const st = loadState();
+      const u = currentUser(st);
+      if (u) { addAudit(st, u.username, "LOGOUT", "خروج از سامانه"); saveState(st); }
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+    });
+
+    function bootShell() {
+      const st = loadState();
+      const u = currentUser(st);
+      if (!u) return;
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+      document.getElementById("topUserName").textContent = u.displayName;
+      document.getElementById("topUserRole").textContent = ROLE_LABELS[u.role] || u.role;
+      document.getElementById("topUserUnit").textContent = getUnitName(st, u.unitId);
+      document.getElementById("forcePwBanner").classList.toggle("hidden", !u.mustChangePassword);
+      document.getElementById("adminUsersCard").classList.toggle("hidden", !["super_admin", "hr_admin"].includes(u.role));
+      renderAll();
+    }
+
+    function scopedProfiles(st, u) {
+      if (["super_admin", "hr_admin"].includes(u.role)) return st.hr_profiles;
+      if (u.role === "manager") return st.hr_profiles.filter(p => p.unitId === u.unitId);
+      return st.hr_profiles.filter(p => p.username === u.username);
+    }
+
+    function renderAll() {
+      const st = loadState();
+      const u = currentUser(st);
+      if (!u) return;
+      const profiles = scopedProfiles(st, u);
+
+      // KPIs
+      document.getElementById("kpiExperts").textContent = profiles.filter(p => p.status === "specialist").length;
+      document.getElementById("kpiGuests").textContent = profiles.filter(p => p.status === "guest").length;
+      document.getElementById("kpiAssessments").textContent = st.hr_assessments.length;
+      document.getElementById("kpiTrainings").textContent = st.hr_training_plans.filter(t => t.status === "open").length;
+
+      // Units selects
+      const unitOptions = st.hr_units.map(x => `<option value="${x.id}">${x.name} (${x.lead})</option>`).join("");
+      document.getElementById("profUnit").innerHTML = unitOptions;
+      document.getElementById("accUnit").innerHTML = unitOptions;
+      document.getElementById("filterUnitSelect").innerHTML = `<option value="ALL">همه حوزه‌ها</option>` + unitOptions;
+
+      // Overview units table
+      document.getElementById("unitsOverviewBody").innerHTML = st.hr_units.map(unit => {
+        const list = profiles.filter(p => p.unitId === unit.id);
+        const scores = st.hr_assessments.filter(a => list.some(p => p.id === a.profileId)).map(a => (a.psychScore + a.analScore + a.techScore) / 3);
+        const avg = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : "-";
+        return `<tr><td>${unit.id}</td><td>${unit.name}</td><td>${unit.lead}</td><td>${list.length}</td><td>${avg}</td></tr>`;
+      }).join("");
+
+      // Profiles table
+      const filterUnit = document.getElementById("filterUnitSelect").value || "ALL";
+      const shownProfiles = filterUnit === "ALL" ? profiles : profiles.filter(p => p.unitId === filterUnit);
+      document.getElementById("profilesTableBody").innerHTML = shownProfiles.map(p => `
+        <tr>
+          <td>${p.id}</td><td>${p.name}</td><td>${getUnitName(st, p.unitId)}</td>
+          <td><span class="badge ${p.status === "specialist" ? "ok" : "warn"}">${p.status === "specialist" ? "کارشناس" : "مهمان"}</span></td>
+          <td>${p.track}</td>
+          <td>
+            ${p.status === "guest" && ["super_admin", "hr_admin"].includes(u.role)
+              ? `<button class="ok" type="button" onclick="promoteGuest('${p.id}')">تبدیل به کارشناس</button>`
+              : "-"}
+          </td>
+        </tr>
+      `).join("");
+
+      // Selects for assessment & training
+      const pOpts = profiles.map(p => `<option value="${p.id}">${p.name} (${p.status === "guest" ? "مهمان" : "کارشناس"})</option>`).join("");
+      document.getElementById("assessPersonSelect").innerHTML = pOpts;
+      document.getElementById("trainPersonSelect").innerHTML = pOpts;
+
+      // Questions
+      const catLabel = { psychology: "روانشناسی و رفتار سازمانی", analytical: "قدرت تحلیل و حل مسئله", technical: "تخصصی / سناریو (قفل پس از ثبت)" };
+      document.getElementById("questionsContainer").innerHTML = st.hr_questions.map((q, idx) => `
+        <div class="q-box">
+          <div class="row">
+            <strong>سؤال ${idx + 1}: ${q.text}</strong>
+            <span class="badge ${q.category === "technical" ? "danger" : ""}">${catLabel[q.category] || q.category}</span>
+          </div>
+          <div class="opt-list">
+            ${q.options.map((opt, oi) => `
+              <label class="opt-item"><input type="radio" name="q_${q.id}" value="${oi}" ${oi === 0 ? "checked" : ""} /> ${opt}</label>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      // Assessments table (10-min non-technical edit rule)
+      const now = Date.now();
+      document.getElementById("assessmentsTableBody").innerHTML = st.hr_assessments.map(a => {
+        const person = st.hr_profiles.find(p => p.id === a.profileId);
+        const minsLeft = Math.max(0, Math.ceil((10 * 60000 - (now - a.submittedAt)) / 60000));
+        const editable = !a.hasTechnical && minsLeft > 0;
+        return `
+          <tr>
+            <td>${person ? person.name : a.profileId}</td><td>${a.period}</td>
+            <td>${a.psychScore}%</td><td>${a.analScore}%</td><td>${a.techScore}%</td>
+            <td><span class="badge ${a.hasTechnical || minsLeft === 0 ? "danger" : "ok"}">${a.hasTechnical ? "قفل تخصصی" : (minsLeft > 0 ? `قابل ویرایش (${minsLeft} دقیقه)` : "منقضی‌شده")}</span></td>
+            <td>${editable ? `<button class="secondary" type="button" onclick="boostNonTech('${a.id}')">ویرایش غیرتخصصی</button>` : "قفل‌شده"}</td>
+          </tr>
+        `;
+      }).join("");
+
+      // Growth table
+      document.getElementById("growthTableBody").innerHTML = profiles.map(p => {
+        const list = st.hr_assessments.filter(a => a.profileId === p.id);
+        const avg = list.length ? (list.reduce((s, x) => s + (x.psychScore + x.analScore + x.techScore) / 3, 0) / list.length).toFixed(1) : "0";
+        const rec = p.track === "management" ? "مسیر مدیریتی (مشورتی)" : "مسیر تخصصی (مشورتی)";
+        return `<tr><td>${p.name}</td><td>${getUnitName(st, p.unitId)}</td><td>${rec}</td><td>${avg}%</td><td>${Number(avg) >= 80 ? "آماده بررسی" : "در حال توسعه"}</td><td>نیازمند تایید کمیته</td></tr>`;
+      }).join("");
+
+      // Training table
+      document.getElementById("trainingTableBody").innerHTML = st.hr_training_plans.map(t => {
+        const p = st.hr_profiles.find(x => x.id === t.profileId);
+        return `
+          <tr>
+            <td>${p ? p.name : t.profileId}</td><td>${t.title}</td><td>${t.priority}</td>
+            <td><span class="badge ${t.status === "done" ? "ok" : "warn"}">${t.status === "done" ? "تکمیل‌شده" : "باز"}</span></td>
+            <td><button class="secondary" type="button" onclick="toggleTrain('${t.id}')">تغییر وضعیت</button></td>
+          </tr>
+        `;
+      }).join("");
+
+      // Report bars
+      const cats = [
+        ["روانشناسی", st.hr_assessments.map(a => a.psychScore)],
+        ["تحلیلی", st.hr_assessments.map(a => a.analScore)],
+        ["تخصصی", st.hr_assessments.map(a => a.techScore)]
+      ];
+      document.getElementById("reportSummaryBars").innerHTML = cats.map(([label, arr]) => {
+        const val = arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : 0;
+        return `<div class="kpi"><div class="row"><span>${label}</span><strong>${val}%</strong></div><div class="bar-wrap" style="margin-top:8px;"><div class="bar-fill" style="width:${val}%"></div></div></div>`;
+      }).join("");
+
+      // Accounts table
+      document.getElementById("accountsTableBody").innerHTML = st.hr_users.map(acc => `
+        <tr>
+          <td>${acc.username}</td><td>${acc.displayName}</td><td>${ROLE_LABELS[acc.role] || acc.role}</td>
+          <td>${getUnitName(st, acc.unitId)}</td>
+          <td><span class="badge ${acc.active ? "ok" : "danger"}">${acc.active ? "فعال" : "غیرفعال"}</span></td>
+          <td class="row" style="justify-content:flex-start;">
+            <button class="secondary" type="button" onclick="toggleAcc('${acc.username}')">تغییر وضعیت</button>
+            <button class="warn" type="button" onclick="resetAccPw('${acc.username}')">ریست رمز</button>
+          </td>
+        </tr>
+      `).join("");
+
+      // Audit logs
+      document.getElementById("auditTableBody").innerHTML = st.hr_audit_logs.slice(0, 30).map(l => `
+        <tr><td>${l.ts}</td><td>${l.actor}</td><td>${l.event}</td><td>${l.detail}</td></tr>
+      `).join("");
+    }
+
+    document.getElementById("profileForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const st = loadState();
+      const u = currentUser(st);
+      const rec = {
+        id: "P-" + Math.floor(100 + Math.random() * 900),
+        username: u.username,
+        name: document.getElementById("profName").value.trim(),
+        unitId: document.getElementById("profUnit").value,
+        title: document.getElementById("profTitle").value.trim(),
+        status: document.getElementById("profStatus").value,
+        track: document.getElementById("profTrack").value,
+        interest: document.getElementById("profInterest").value.trim(),
+        notes: document.getElementById("profNotes").value.trim(),
+        createdAt: new Date().toISOString().slice(0, 10)
+      };
+      st.hr_profiles.push(rec);
+      addAudit(st, u.username, "PROFILE_CREATE", `ثبت پرونده ${rec.id} (${rec.name})`);
+      saveState(st);
+      e.target.reset();
+      showMsg("profileMsg", "ok", "پرونده با موفقیت ثبت شد.");
+      renderAll();
+    });
+
+    function promoteGuest(id) {
+      const st = loadState();
+      const u = currentUser(st);
+      const p = st.hr_profiles.find(x => x.id === id);
+      if (!p) return;
+      p.status = "specialist";
+      const acc = st.hr_users.find(x => x.username === p.username);
+      if (acc && acc.role === "guest") acc.role = "specialist";
+      addAudit(st, u.username, "GUEST_PROMOTED", `ارتقای مهمان ${p.name} (${id}) به کارشناس بدون حذف سابقه`);
+      saveState(st);
+      renderAll();
+    }
+
+    document.getElementById("submitAssessmentBtn").addEventListener("click", () => {
+      const st = loadState();
+      const u = currentUser(st);
+      const profileId = document.getElementById("assessPersonSelect").value;
+      const period = document.getElementById("assessPeriod").value;
+      const note = document.getElementById("assessInterviewNote").value.trim();
+
+      const scoreCat = (cat) => {
+        const qs = st.hr_questions.filter(q => q.category === cat);
+        if (!qs.length) return 0;
+        let hit = 0;
+        qs.forEach(q => {
+          const picked = Number((document.querySelector(`input[name="q_${q.id}"]:checked`) || {}).value || 0);
+          if (picked === q.correct) hit += 1;
+        });
+        return Math.round((hit / qs.length) * 100);
+      };
+
+      const rec = {
+        id: "A-" + Date.now().toString().slice(-5),
+        profileId, period, note,
+        psychScore: scoreCat("psychology"),
+        analScore: scoreCat("analytical"),
+        techScore: scoreCat("technical"),
+        submittedAt: Date.now(),
+        hasTechnical: true,
+        locked: true
+      };
+      st.hr_assessments.push(rec);
+      addAudit(st, u.username, "ASSESSMENT_SUBMIT", `ثبت ارزیابی ${period} برای ${profileId} (قفل تخصصی فعال)`);
+      saveState(st);
+      showMsg("assessMsg", "ok", "ارزیابی ثبت شد و بخش تخصصی به‌صورت خودکار قفل گردید.");
+      renderAll();
+    });
+
+    function boostNonTech(id) {
+      const st = loadState();
+      const u = currentUser(st);
+      const a = st.hr_assessments.find(x => x.id === id);
+      if (!a || a.hasTechnical) return;
+      a.psychScore = Math.min(100, a.psychScore + 5);
+      addAudit(st, u.username, "ASSESSMENT_EDIT_NON_TECH", `ویرایش غیرتخصصی ارزیابی ${id}`);
+      saveState(st);
+      renderAll();
+    }
+
+    document.getElementById("trainingForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const st = loadState();
+      const u = currentUser(st);
+      const rec = {
+        id: "T-" + Date.now().toString().slice(-4),
+        profileId: document.getElementById("trainPersonSelect").value,
+        title: document.getElementById("trainTitle").value.trim(),
+        priority: document.getElementById("trainPriority").value,
+        status: document.getElementById("trainStatus").value
+      };
+      st.hr_training_plans.push(rec);
+      addAudit(st, u.username, "TRAINING_ADD", `ثبت نیاز آموزشی: ${rec.title}`);
+      saveState(st);
+      e.target.reset();
+      renderAll();
+    });
+
+    function toggleTrain(id) {
+      const st = loadState();
+      const u = currentUser(st);
+      const t = st.hr_training_plans.find(x => x.id === id);
+      if (!t) return;
+      t.status = t.status === "open" ? "done" : "open";
+      addAudit(st, u.username, "TRAINING_TOGGLE", `تغییر وضعیت نیاز آموزشی ${id}`);
+      saveState(st);
+      renderAll();
+    }
+
+    document.getElementById("changePwForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const st = loadState();
+      const u = currentUser(st);
+      const cur = document.getElementById("curPw").value;
+      const next = document.getElementById("newPw").value;
+      if (hashPass(cur) !== u.password) return showMsg("pwMsg", "error", "رمز فعلی اشتباه است.");
+      const target = st.hr_users.find(x => x.username === u.username);
+      target.password = hashPass(next);
+      target.mustChangePassword = false;
+      addAudit(st, u.username, "PASSWORD_CHANGE", "تغییر رمز عبور");
+      saveState(st);
+      e.target.reset();
+      document.getElementById("forcePwBanner").classList.add("hidden");
+      showMsg("pwMsg", "ok", "رمز عبور با موفقیت تغییر کرد.");
+    });
+
+    document.getElementById("addUnitBtn").addEventListener("click", () => {
+      const st = loadState();
+      const u = currentUser(st);
+      const name = document.getElementById("newUnitName").value.trim();
+      const lead = document.getElementById("newUnitLead").value.trim() || "تعیین‌نشده";
+      if (!name) return;
+      const id = "unit_" + Date.now().toString().slice(-4);
+      st.hr_units.push({ id, name, lead });
+      addAudit(st, u.username, "UNIT_ADD", `افزودن حوزه ${name}`);
+      saveState(st);
+      document.getElementById("newUnitName").value = "";
+      document.getElementById("newUnitLead").value = "";
+      renderAll();
+    });
+
+    document.getElementById("createAccountForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const st = loadState();
+      const u = currentUser(st);
+      const username = document.getElementById("accUsername").value.trim().toLowerCase();
+      if (st.hr_users.some(x => x.username === username)) return showMsg("accMsg", "error", "این شناسه تکراری است.");
+      const acc = {
+        username,
+        displayName: document.getElementById("accName").value.trim(),
+        role: document.getElementById("accRole").value,
+        unitId: document.getElementById("accUnit").value,
+        password: hashPass(document.getElementById("accPassword").value),
+        active: true,
+        mustChangePassword: true
+      };
+      st.hr_users.push(acc);
+      st.hr_profiles.push({
+        id: "P-" + Math.floor(100 + Math.random() * 900),
+        username, name: acc.displayName, unitId: acc.unitId,
+        title: ROLE_LABELS[acc.role], status: acc.role === "guest" ? "guest" : "specialist",
+        track: "hybrid", interest: "", notes: "", createdAt: new Date().toISOString().slice(0, 10)
+      });
+      addAudit(st, u.username, "USER_CREATE", `ایجاد حساب ${username}`);
+      saveState(st);
+      e.target.reset();
+      showMsg("accMsg", "ok", "حساب و پرونده مرتبط ایجاد شد.");
+      renderAll();
+    });
+
+    function toggleAcc(username) {
+      const st = loadState();
+      const u = currentUser(st);
+      const acc = st.hr_users.find(x => x.username === username);
+      if (!acc || acc.username === "admin") return;
+      acc.active = !acc.active;
+      addAudit(st, u.username, "USER_TOGGLE", `تغییر وضعیت حساب ${username}`);
+      saveState(st);
+      renderAll();
+    }
+
+    function resetAccPw(username) {
+      const st = loadState();
+      const u = currentUser(st);
+      const acc = st.hr_users.find(x => x.username === username);
+      if (!acc) return;
+      acc.password = hashPass("Reset@1234");
+      acc.mustChangePassword = true;
+      addAudit(st, u.username, "USER_RESET_PW", `بازنشانی رمز حساب ${username} به Reset@1234`);
+      saveState(st);
+      alert(`رمز موقت ${username} روی Reset@1234 تنظیم شد.`);
+      renderAll();
+    }
+
+    document.getElementById("exportHrJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(loadState(), null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "arman-hr-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importHrJsonInput").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!parsed || !Array.isArray(parsed.hr_users)) throw new Error("invalid");
+        saveState(parsed);
+        alert("پشتیبان JSON با موفقیت بازیابی شد.");
+        bootShell();
+      } catch {
+        alert("فایل JSON معتبر نیست.");
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    document.getElementById("filterUnitSelect").addEventListener("change", renderAll);
+    if (localStorage.getItem(SESSION_KEY)) bootShell();
+  </script>
+</body>
+</html>
